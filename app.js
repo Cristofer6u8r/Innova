@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderProperties();
     }
 
-    
+
     // -------------------------------------------------------------
 
     // Actualizamos el Nav (esto se queda igual)
@@ -71,11 +71,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         const params = new URLSearchParams(window.location.search);
         const id = params.get('id');
         if (id) loadBorradorDetails(id);
-    } 
+    }
     else if (document.getElementById('detalle-content')) {
         const params = new URLSearchParams(window.location.search);
         currentPropertyId = params.get('id');
-        
+
         if (currentPropertyId) {
             await loadPropertyDetails(currentPropertyId);
             setupAgendarForm();
@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (document.title.includes("Inventario")) loadAdminInventario();
     if (document.title.includes("Usuarios")) loadAdminUsuarios();
     if (document.title.includes("Reportes")) loadAdminReportes();
-    
+
     // Si estás en el dashboard principal de admin
     if (document.getElementById('admin-solicitudes-container')) {
         loadAdminDashboard();
@@ -142,7 +142,7 @@ async function handleLoginPage() {
         return;
     }
 
-// Buscamos qué ROL y ESTADO tiene
+    // Buscamos qué ROL y ESTADO tiene
     const { data: perfilData, error: perfilError } = await supabaseClient
         .from('perfiles')
         .select('rol, estado') // AÑADIMOS EL ESTADO
@@ -161,12 +161,12 @@ async function handleLoginPage() {
         }
 
         if (perfilData.rol === 'admin') {
-            window.location.href = 'admin.html'; 
+            window.location.href = 'admin.html';
         } else {
-            window.location.href = 'index.html'; 
+            window.location.href = 'index.html';
         }
     } else {
-        window.location.href = 'index.html'; 
+        window.location.href = 'index.html';
     }
 }
 
@@ -183,11 +183,11 @@ async function handleRegisterPage() {
     const name = document.getElementById('reg-name').value;
     const email = document.getElementById('reg-email').value;
     const pass = document.getElementById('reg-pass').value;
-    
+
     // 1. Capturamos y LIMPIAMOS el teléfono (dejamos solo números)
     let phone = document.getElementById('reg-phone').value;
-    phone = phone.replace(/\D/g, ''); 
-    
+    phone = phone.replace(/\D/g, '');
+
     const msgDiv = document.getElementById('reg-message');
     const btnRegister = document.getElementById('btn-register');
 
@@ -210,7 +210,7 @@ async function handleRegisterPage() {
         msgDiv.classList.add('alert-danger', 'd-block');
         btnRegister.disabled = false;
         btnRegister.innerText = "Registrarse";
-        return; 
+        return;
     }
 
     // 2. MAGIA: Copiamos el usuario a la tabla pública 'perfiles' usando UPSERT
@@ -218,7 +218,7 @@ async function handleRegisterPage() {
         const { error: errPerfil } = await supabaseClient
             .from('perfiles')
             .upsert([{ // <-- AQUI ESTÁ EL CAMBIO CLAVE: upsert en vez de insert
-                id: data.user.id,             
+                id: data.user.id,
                 nombre_completo: name,
                 correo: email,
                 telefono: phone,              // <-- El teléfono limpio va aquí
@@ -228,7 +228,7 @@ async function handleRegisterPage() {
 
         if (errPerfil) {
             console.error("Error al registrar perfil en tabla:", errPerfil);
-            alert("Error al guardar datos de perfil: " + errPerfil.message); 
+            alert("Error al guardar datos de perfil: " + errPerfil.message);
             btnRegister.disabled = false;
             return;
         }
@@ -238,7 +238,7 @@ async function handleRegisterPage() {
     msgDiv.innerText = "¡Cuenta creada con éxito! Redirigiendo...";
     msgDiv.classList.remove('alert-danger');
     msgDiv.classList.add('alert-success', 'd-block');
-    
+
     setTimeout(() => {
         window.location.href = 'index.html';
     }, 2000);
@@ -253,11 +253,11 @@ async function updateIndexUI(session) {
 
     if (session) {
         // Mostramos el menú de usuario y ocultamos botones de Login
-        if(authBtns) authBtns.classList.add('d-none');
-        if(userMenu) userMenu.classList.remove('d-none');
-        
+        if (authBtns) authBtns.classList.add('d-none');
+        if (userMenu) userMenu.classList.remove('d-none');
+
         const nombre = session.user.user_metadata.full_name || session.user.email;
-        if(usernameDisplay) usernameDisplay.innerText = nombre;
+        if (usernameDisplay) usernameDisplay.innerText = nombre;
 
         // --- VALIDACIÓN DE ROL PARA EL MENÚ ---
         const { data: perfil } = await supabaseClient
@@ -275,22 +275,22 @@ async function updateIndexUI(session) {
         }
     } else {
         // Si no hay sesión, mostramos botones de Login y ocultamos el menú
-        if(authBtns) authBtns.classList.remove('d-none');
-        if(userMenu) userMenu.classList.add('d-none');
+        if (authBtns) authBtns.classList.remove('d-none');
+        if (userMenu) userMenu.classList.add('d-none');
     }
 }
 
 // ==========================================
 // --- 7. CERRAR SESIÓN CON SUPABASE ---
 // ==========================================
-window.handleLogout = async function(event) {
+window.handleLogout = async function (event) {
     // Si por alguna razón pasas un evento (como en un enlace), esto evita bugs
-    if (event) event.preventDefault(); 
+    if (event) event.preventDefault();
 
     try {
         // 1. Destruimos la sesión en el servidor de Supabase
         await supabaseClient.auth.signOut();
-        
+
         // 2. Redirigimos al usuario a la página pública principal
         window.location.href = 'index.html';
     } catch (error) {
@@ -302,7 +302,7 @@ window.handleLogout = async function(event) {
 // --- 8. RENDERIZADO DE LAS PROPIEDADES (DISEÑO PREMIUM CON ALINEACIÓN PERFECTA) ---
 async function renderProperties() {
     const container = document.getElementById('properties-container');
-    if(!container) return;
+    if (!container) return;
 
     // A. Construimos la consulta base inteligennte
     let query = supabaseClient
@@ -348,16 +348,16 @@ async function renderProperties() {
     container.innerHTML = inventario.map(item => {
         const prop = item.solicitudes_publicacion;
         const fotos = prop.imagenes || [];
-        
+
         // Lógica de Portada
-        const portada = fotos.length > 0 
-            ? fotos[0] 
+        const portada = fotos.length > 0
+            ? fotos[0]
             : "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80";
 
         // Lógica del Badge Venta/Renta
-        const tipo = prop.tipo_operacion || 'Venta'; 
-        const badgeBg = tipo.toLowerCase() === 'renta' ? '#198754' : '#0d6efd'; 
-        
+        const tipo = prop.tipo_operacion || 'Venta';
+        const badgeBg = tipo.toLowerCase() === 'renta' ? '#198754' : '#0d6efd';
+
         const badgeHTML = `<span class="badge rounded-pill px-3 py-1 shadow-sm" 
                                  style="background-color: ${badgeBg}; font-family: sans-serif; font-size: 0.75rem; letter-spacing: 0.5px; white-space: nowrap;">
                                  ${tipo}
@@ -462,7 +462,7 @@ async function loadAdminDashboard() {
     const { data: solicitudes, error: errSol } = await supabaseClient
         .from('solicitudes_publicacion')
         .select(`id, titulo, precio, estatus_revision, perfiles(correo)`)
-        .eq('estatus_revision', 'Pendiente') 
+        .eq('estatus_revision', 'Pendiente')
         .order('id', { ascending: false });
 
     if (errSol) {
@@ -528,12 +528,12 @@ async function loadClienteDashboard() {
 
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) {
-        window.location.href = 'login.html'; 
+        window.location.href = 'login.html';
         return;
     }
 
     const nombre = session.user.user_metadata.full_name || session.user.email;
-    if(nameDisplay) nameDisplay.innerText = nombre;
+    if (nameDisplay) nameDisplay.innerText = nombre;
 
     // --- 1. Cargar MIS SOLICITUDES (Tus Casas) ---
     const { data: solicitudes, error: errSol } = await supabaseClient
@@ -556,31 +556,31 @@ async function loadClienteDashboard() {
     } else {
         solContainer.innerHTML = solicitudes.map(sol => {
             // Corregimos la lógica del badge para que reconozca el estatus 'Vendida'
-            let badgeCls = 'bg-warning text-dark'; 
-            if (sol.estatus_revision === 'Aprobada') badgeCls = 'bg-success'; 
+            let badgeCls = 'bg-warning text-dark';
+            if (sol.estatus_revision === 'Aprobada') badgeCls = 'bg-success';
             if (sol.estatus_revision === 'Rechazada') badgeCls = 'bg-danger';
             if (sol.estatus_revision === 'Vendida') badgeCls = 'bg-danger text-white';
 
             // HTML para el motivo de rechazo (si existe)
-            const motivoHTML = (sol.estatus_revision === 'Rechazada' && sol.motivo_rechazo) 
+            const motivoHTML = (sol.estatus_revision === 'Rechazada' && sol.motivo_rechazo)
                 ? `<div class="mt-2 p-2 bg-danger bg-opacity-10 border border-danger border-opacity-25 rounded text-danger shadow-sm" style="font-size: 0.75rem;">
                      <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Motivo del rechazo:</strong><br>
                      ${sol.motivo_rechazo.replace(/\n/g, '<br>')}
                    </div>`
                 : '';
 
-            const invId = sol.inventario_publico?.[0]?.id; 
-            const linkBtn = (sol.estatus_revision === 'Aprobada' && invId) 
-                ? `<a href="detalle.html?id=${invId}" class="btn btn-sm btn-outline-dark py-0 px-2 ms-1" title="Ver en Catálogo"><i class="bi bi-globe"></i></a>` 
+            const invId = sol.inventario_publico?.[0]?.id;
+            const linkBtn = (sol.estatus_revision === 'Aprobada' && invId)
+                ? `<a href="detalle.html?id=${invId}" class="btn btn-sm btn-outline-dark py-0 px-2 ms-1" title="Ver en Catálogo"><i class="bi bi-globe"></i></a>`
                 : '';
 
             const previewBtn = (sol.estatus_revision === 'Pendiente' || sol.estatus_revision === 'Rechazada')
                 ? `<a href="borrador.html?id=${sol.id}" class="btn btn-sm btn-outline-secondary py-0 px-2 ms-1" title="Vista Previa"><i class="bi bi-file-earmark-medical"></i></a>`
                 : '';
-            
+
             const btnEditar = `<button onclick="abrirModalEdicion('${sol.id}')" class="btn btn-sm btn-outline-primary py-0 px-2 ms-1" title="Editar datos"><i class="bi bi-pencil"></i></button>`;
             const btnEliminar = `<button onclick="eliminarPropiedadCliente('${sol.id}')" class="btn btn-sm btn-outline-danger py-0 px-2 ms-1" title="Borrar propiedad"><i class="bi bi-trash"></i></button>`;
-            
+
             return `
             <tr>
                 <td class="fw-bold">
@@ -599,7 +599,7 @@ async function loadClienteDashboard() {
         }).join('');
     }
 
-   // --- 2. LO NUEVO: CITAS RECIBIDAS (COMO VENDEDOR P2P) ---
+    // --- 2. LO NUEVO: CITAS RECIBIDAS (COMO VENDEDOR P2P) ---
     let recibidasContainer = document.getElementById('cliente-citas-recibidas-container');
     if (!recibidasContainer && citasContainer) {
         citasContainer.insertAdjacentHTML('beforebegin', `
@@ -636,10 +636,10 @@ async function loadClienteDashboard() {
                 const clienteInfo = perfilesClientes?.find(p => p.id === cita.cliente_id) || { nombre_completo: 'Usuario', avatar_url: null };
                 const casaTitulo = cita.solicitudes_publicacion?.titulo || 'Propiedad';
                 const invPublicoId = cita.solicitudes_publicacion?.inventario_publico?.[0]?.id;
-                
+
                 // Lógica de Foto de Perfil
                 const inicial = clienteInfo.nombre_completo.charAt(0).toUpperCase();
-                const avatarHTML = clienteInfo.avatar_url 
+                const avatarHTML = clienteInfo.avatar_url
                     ? `<img src="${clienteInfo.avatar_url}" class="rounded-circle border me-2 object-fit-cover" width="30" height="30">`
                     : `<div class="bg-secondary text-white rounded-circle d-inline-flex justify-content-center align-items-center me-2" width="30" height="30" style="width:30px; height:30px; font-size: 12px; font-weight: bold;">${inicial}</div>`;
 
@@ -655,9 +655,14 @@ async function loadClienteDashboard() {
                     botones = `<button onclick="abrirModalOfertaPropietario('${cita.id}', '${clienteInfo.nombre_completo}', '${casaTitulo.replace(/'/g, "\\'")}', '${safeMsg}')" class="btn btn-sm btn-info w-100 fw-bold shadow-sm"><i class="bi bi-envelope-paper"></i> Revisar Oferta</button>`;
                 } else if (cita.estatus_cita === 'Trato Cerrado' || cita.estatus_cita === 'Oferta Rechazada') {
                     const numeroLimpio = clienteInfo.telefono ? clienteInfo.telefono.replace(/[^0-9]/g, '') : '';
-                    botones = (cita.estatus_cita === 'Trato Cerrado' && numeroLimpio) 
-                        ? `<a href="https://wa.me/52${numeroLimpio}" target="_blank" class="btn btn-sm btn-success w-100 py-2"><i class="bi bi-whatsapp"></i> Contactar</a>` 
-                        : `<span class="badge bg-dark w-100 py-2">${cita.estatus_cita}</span>`;
+                    if (cita.estatus_cita === 'Trato Cerrado') {
+                        botones = `
+                            <button onclick="generarContratoPDF('${cita.id}')" class="btn btn-sm btn-dark w-100 py-2 mb-1 fw-bold shadow-sm" title="Descargar Contrato"><i class="bi bi-file-earmark-pdf-fill me-1"></i> Ver Contrato</button>
+                            ${numeroLimpio ? `<a href="https://wa.me/52${numeroLimpio}" target="_blank" class="btn btn-sm btn-success w-100 py-2"><i class="bi bi-whatsapp"></i> Contactar</a>` : ''}
+                        `;
+                    } else {
+                        botones = `<span class="badge bg-dark w-100 py-2">${cita.estatus_cita}</span>`;
+                    }
                 }
 
                 return `
@@ -715,11 +720,11 @@ async function loadClienteDashboard() {
         citasContainer.innerHTML = citas.map(cita => {
             const nombreCasa = cita.solicitudes_publicacion?.titulo || 'Propiedad';
             const hora = cita.hora_cita ? cita.hora_cita.substring(0, 5) : '--:--';
-            
-            let badgeCls = 'bg-warning text-dark'; 
-            let textoEstatus = cita.estatus_cita; 
-            if (cita.estatus_cita === 'Confirmada') badgeCls = 'bg-success'; 
-            if (cita.estatus_cita === 'Cancelada') badgeCls = 'bg-danger';  
+
+            let badgeCls = 'bg-warning text-dark';
+            let textoEstatus = cita.estatus_cita;
+            if (cita.estatus_cita === 'Confirmada') badgeCls = 'bg-success';
+            if (cita.estatus_cita === 'Cancelada') badgeCls = 'bg-danger';
             if (cita.estatus_cita === 'Oferta Recibida') badgeCls = 'bg-info text-dark';
             if (cita.estatus_cita === 'Contraoferta Recibida') badgeCls = 'bg-warning text-dark';
             if (cita.estatus_cita === 'Trato Cerrado') {
@@ -727,13 +732,13 @@ async function loadClienteDashboard() {
                 // Cambiamos el texto para que diga el "Propietario" y no Innova
                 textoEstatus = 'Trato cerrado: El propietario de la casa se pondrá en contacto contigo.';
             }
-            
+
             let btnReagendar = '';
             let alertaMotivoCita = '';
             if (cita.estatus_cita === 'Rechazada') {
                 badgeCls = 'bg-danger text-white';
-                const motivo = cita.mensaje_admin || cita.respuesta_admin; 
-                
+                const motivo = cita.mensaje_admin || cita.respuesta_admin;
+
                 if (motivo) {
                     alertaMotivoCita = `
                         <div class="alert alert-danger mt-2 mb-0 p-2 text-start shadow-sm" style="border-left: 4px solid #dc3545; font-size: 0.85rem;">
@@ -748,15 +753,15 @@ async function loadClienteDashboard() {
                     </button>
                 `;
             }
-            
+
             const btnCancelar = (cita.estatus_cita === 'Pendiente')
-                ? `<button onclick="cancelarCita('${cita.id}')" class="btn btn-sm btn-outline-danger w-100">Cancelar Cita</button>` 
+                ? `<button onclick="cancelarCita('${cita.id}')" class="btn btn-sm btn-outline-danger w-100">Cancelar Cita</button>`
                 : '';
 
             const btnOferta = (cita.estatus_cita === 'Confirmada')
                 ? `<button onclick="hacerOferta('${cita.id}', '${nombreCasa.replace(/'/g, "\\'")}')" class="btn btn-sm btn-primary fw-bold w-100">
                     <i class="bi bi-currency-dollar"></i> Hacer Oferta
-                   </button>` 
+                   </button>`
                 : '';
 
             const btnRevisarContra = (cita.estatus_cita === 'Contraoferta Recibida')
@@ -764,6 +769,9 @@ async function loadClienteDashboard() {
                     class="btn btn-sm btn-warning fw-bold w-100 shadow-sm">
                     <i class="bi bi-chat-dots-fill"></i> Revisar Contraoferta
                    </button>`
+                : '';
+            const btnContrato = (cita.estatus_cita === 'Trato Cerrado')
+                ? `<button onclick="generarContratoPDF('${cita.id}')" class="btn btn-sm btn-success fw-bold w-100 mt-1 shadow-sm"><i class="bi bi-file-earmark-pdf-fill"></i> Descargar Contrato</button>`
                 : '';
 
             // --- AQUÍ SE AGREGA EL BOTÓN DE LIMPIEZA (X) ---
@@ -787,7 +795,8 @@ async function loadClienteDashboard() {
                     ${btnCancelar}
                     ${btnOferta}
                     ${btnRevisarContra}
-                    ${btnReagendar} 
+                    ${btnReagendar}
+                    ${btnContrato} 
                     
                     <button onclick="eliminarCitaComprador('${cita.id}')" class="btn btn-sm btn-light border text-muted w-100 mt-1" title="Quitar de mi lista">
                         <i class="bi bi-x-lg me-1"></i> 
@@ -816,8 +825,8 @@ async function loadClienteDashboard() {
     } else {
         favContainer.innerHTML = favoritos.map(fav => {
             const prop = fav.inventario_publico?.solicitudes_publicacion;
-            const propertyId = fav.inventario_publico?.id; 
-            
+            const propertyId = fav.inventario_publico?.id;
+
             return `
             <li class="list-group-item px-0 d-flex justify-content-between align-items-center border-0 border-bottom">
                 <div class="d-flex align-items-center">
@@ -863,7 +872,7 @@ async function loadPropertyDetails(id) {
             .single();
 
         if (error || !item) throw new Error("Propiedad no encontrada en el catálogo público.");
-        
+
         prop = item.solicitudes_publicacion;
 
         // --- LA MAGIA: REDIRECCIÓN AUTOMÁTICA A VENDIDA.HTML SIN BUCLES INFINITOS ---
@@ -874,23 +883,23 @@ async function loadPropertyDetails(id) {
         }
         // ---------------------------------------------------------
 
-        currentSolicitudId = prop.id; 
+        currentSolicitudId = prop.id;
         fotos = prop.imagenes || [];
         const vendedor = prop.perfiles;
 
         // 2. Inyectar textos básicos y Badges
         const tituloElem = document.getElementById('detalle-titulo');
-        if(tituloElem) tituloElem.innerText = prop.titulo;
+        if (tituloElem) tituloElem.innerText = prop.titulo;
 
         const precioElem = document.getElementById('detalle-precio');
-        if(precioElem) precioElem.innerText = `$${prop.precio} MXN`;
+        if (precioElem) precioElem.innerText = `$${prop.precio} MXN`;
 
         const descElem = document.getElementById('detalle-descripcion');
-        if(descElem) descElem.innerText = prop.descripcion || 'Sin descripción detallada.';
-        
+        if (descElem) descElem.innerText = prop.descripcion || 'Sin descripción detallada.';
+
         // Badge de Operación (Venta/Renta)
         const badgeOperacion = prop.tipo_operacion === 'Renta' ? 'bg-success' : 'bg-primary';
-        if(tituloElem) {
+        if (tituloElem) {
             tituloElem.innerHTML += ` <span class="badge ${badgeOperacion} fs-6 ms-2 align-middle">${prop.tipo_operacion}</span>`;
         }
 
@@ -938,10 +947,10 @@ async function loadPropertyDetails(id) {
                 <div class="p-3 border rounded-4 bg-white shadow-sm mt-4">
                     <p class="text-muted mb-2 small text-uppercase fw-bold" style="letter-spacing: 1px;">Publicado por:</p>
                     <a href="vendedor.html?id=${vendedor.id}" class="text-decoration-none d-flex align-items-center group">
-                        ${fotoUrl 
-                            ? `<img src="${fotoUrl}" class="rounded-circle me-3 shadow-sm object-fit-cover" style="width:50px; height:50px; border: 2px solid #eee;">`
-                            : `<div class="bg-dark text-white rounded-circle d-flex justify-content-center align-items-center me-3 shadow-sm" style="width:50px; height:50px; font-size:20px; font-weight: bold;">${inicial}</div>`
-                        }
+                        ${fotoUrl
+                    ? `<img src="${fotoUrl}" class="rounded-circle me-3 shadow-sm object-fit-cover" style="width:50px; height:50px; border: 2px solid #eee;">`
+                    : `<div class="bg-dark text-white rounded-circle d-flex justify-content-center align-items-center me-3 shadow-sm" style="width:50px; height:50px; font-size:20px; font-weight: bold;">${inicial}</div>`
+                }
                         <div>
                             <span class="fw-bold text-dark d-block mb-0" style="font-size: 1.1rem;">${vendedor.nombre_completo}</span>
                             <span class="text-primary small">Ver perfil del agente <i class="bi bi-arrow-right-short"></i></span>
@@ -976,14 +985,14 @@ async function loadPropertyDetails(id) {
         // 6. Control de visibilidad
         const loadingElem = document.getElementById('detalle-loading');
         const contentElem = document.getElementById('detalle-content');
-        
-        if(loadingElem) loadingElem.classList.add('d-none');
-        if(contentElem) contentElem.classList.remove('d-none');
+
+        if (loadingElem) loadingElem.classList.add('d-none');
+        if (contentElem) contentElem.classList.remove('d-none');
 
     } catch (err) {
         console.error("Error al cargar detalles:", err);
         const loadingElem = document.getElementById('detalle-loading');
-        if(loadingElem) {
+        if (loadingElem) {
             loadingElem.innerHTML = `
                 <div class="container text-center mt-5">
                     <div class="alert alert-danger d-inline-block px-5 shadow-sm">
@@ -1005,7 +1014,7 @@ function openImageModal(imgUrl) {
     imageModal.show();
 }
 
-window.cambiarFotoPrincipal = function(url, element) {
+window.cambiarFotoPrincipal = function (url, element) {
     const mainImg = document.getElementById('detalle-img');
     mainImg.style.opacity = '0.5';
     setTimeout(() => {
@@ -1030,7 +1039,7 @@ function setupAgendarForm() {
         e.preventDefault();
         const msgDiv = document.getElementById('action-message');
         const btn = document.getElementById('btn-agendar');
-        
+
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (!session) {
             msgDiv.className = "alert alert-warning small text-center d-block";
@@ -1056,7 +1065,7 @@ function setupAgendarForm() {
             .insert([{
                 cliente_id: session.user.id,
                 vendedor_id: idDelDueno, // <-- ESTO CONECTA AL COMPRADOR CON EL DUEÑO
-                propiedad_id: currentSolicitudId, 
+                propiedad_id: currentSolicitudId,
                 fecha_cita: document.getElementById('cita-fecha').value,
                 hora_cita: document.getElementById('cita-hora').value,
                 estatus_cita: 'Pendiente'
@@ -1071,7 +1080,7 @@ function setupAgendarForm() {
             msgDiv.innerText = "¡Cita agendada! El propietario de la casa confirmará pronto.";
             form.reset();
         }
-        
+
         btn.disabled = false;
         btn.innerText = "Agendar Visita Físicamente";
     };
@@ -1091,7 +1100,7 @@ function setupFavoritosListener() {
 // 1. Revisa si la propiedad ya está en los favoritos
 async function checkFavoritoStatus() {
     const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) return; 
+    if (!session) return;
 
     const { data, error } = await supabaseClient
         .from('favoritos')
@@ -1100,7 +1109,7 @@ async function checkFavoritoStatus() {
         .eq('propiedad_id', currentPropertyId) // <--- CORRECCIÓN 1: Usar ID del Inventario
         .maybeSingle(); // <--- CORRECCIÓN 2: Evita el error 406 si no hay datos
 
-    setFavoritoBtnState(!!data); 
+    setFavoritoBtnState(!!data);
 }
 
 // 2. Cambia la apariencia del botón (corazón lleno/vacío)
@@ -1111,12 +1120,12 @@ function setFavoritoBtnState(isFav) {
     if (isFav) {
         favBtn.innerHTML = '<i class="bi bi-heart-fill text-danger me-2"></i> Quitar de favoritos';
         favBtn.classList.remove('btn-outline-dark');
-        favBtn.classList.add('btn-outline-danger'); 
+        favBtn.classList.add('btn-outline-danger');
         favBtn.setAttribute('data-isfav', 'true');
     } else {
         favBtn.innerHTML = '<i class="bi bi-heart me-2"></i> Guardar en favoritos';
         favBtn.classList.remove('btn-outline-danger');
-        favBtn.classList.add('btn-outline-dark'); 
+        favBtn.classList.add('btn-outline-dark');
         favBtn.setAttribute('data-isfav', 'false');
     }
 }
@@ -1127,11 +1136,11 @@ async function guardarFavorito() {
     if (!session) return alert("Inicia sesión para guardar favoritos.");
 
     const favBtn = document.getElementById('btn-guardar-favorito') || document.querySelector('[onclick*="guardarFavorito"]');
-    
+
     let isFav = false;
     if (favBtn) {
         isFav = favBtn.getAttribute('data-isfav') === 'true';
-        favBtn.disabled = true; 
+        favBtn.disabled = true;
     }
 
     if (isFav) {
@@ -1143,13 +1152,13 @@ async function guardarFavorito() {
             .eq('propiedad_id', currentPropertyId); // Usar ID del Inventario
 
         if (error) alert("Error al quitar: " + error.message);
-        else setFavoritoBtnState(false); 
+        else setFavoritoBtnState(false);
     } else {
         // SI NO ES FAVORITO -> LO AGREGAMOS
         const { error } = await supabaseClient
             .from('favoritos')
-            .insert([{ 
-                usuario_id: session.user.id, 
+            .insert([{
+                usuario_id: session.user.id,
                 propiedad_id: currentPropertyId // Usar ID del Inventario
             }]);
 
@@ -1158,11 +1167,11 @@ async function guardarFavorito() {
             if (error.code === '23505') setFavoritoBtnState(true);
             else alert("Hubo un error: " + error.message);
         } else {
-            setFavoritoBtnState(true); 
+            setFavoritoBtnState(true);
         }
     }
-    
-    if (favBtn) favBtn.disabled = false; 
+
+    if (favBtn) favBtn.disabled = false;
 }
 
 // --- 12. LÓGICA DE PUBLICACIÓN DE PROPIEDAD (CON TODOS LOS FILTROS) ---
@@ -1172,11 +1181,11 @@ function setupPublicarForm() {
 
     form.onsubmit = async (e) => {
         e.preventDefault();
-        
+
         const msgDiv = document.getElementById('pub-message');
         const btn = document.getElementById('btn-enviar');
-        const fileInput = document.getElementById('pub-fotos'); 
-        
+        const fileInput = document.getElementById('pub-fotos');
+
         // 1. Verificamos sesión
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (!session) {
@@ -1186,7 +1195,7 @@ function setupPublicarForm() {
         }
 
         btn.disabled = true;
-        btn.innerText = "Subiendo imágenes..."; 
+        btn.innerText = "Subiendo imágenes...";
         msgDiv.classList.add('d-none');
 
         try {
@@ -1204,7 +1213,7 @@ function setupPublicarForm() {
             const precio = document.getElementById('pub-precio').value;
             const ubicacion = document.getElementById('pub-ubicacion').value;
             const descripcion = document.getElementById('pub-descripcion').value;
-            
+
             // --- NUEVOS CAMPOS ---
             const tipoInmueble = document.getElementById('pub-tipo-inmueble').value;
             const tipoOperacion = document.getElementById('pub-tipo-operacion').value;
@@ -1242,9 +1251,9 @@ function setupPublicarForm() {
                 <strong>¡Propiedad enviada con éxito!</strong><br>
                 El equipo de INNOVA revisará los detalles y te notificará cuando esté activa.
             `;
-            
+
             form.reset();
-            
+
             // Redirección suave
             setTimeout(() => {
                 window.location.href = 'cliente.html';
@@ -1287,7 +1296,7 @@ async function aprobarSolicitud(solicitudId) {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) return alert("Error: Tu sesión expiró.");
 
-    if(!confirm("¿Estás seguro de aprobar esta propiedad?")) return;
+    if (!confirm("¿Estás seguro de aprobar esta propiedad?")) return;
 
     try {
         // 1. OBLIGATORIO: Cambiamos el estatus a 'Aprobada' en la tabla de solicitudes
@@ -1313,7 +1322,7 @@ async function aprobarSolicitud(solicitudId) {
                 .insert([{
                     solicitud_id: solicitudId,
                     admin_id: session.user.id,
-                    categoria_id: 1 
+                    categoria_id: 1
                 }]);
 
             if (errInsert) throw new Error("Error al insertar en el inventario público.");
@@ -1341,7 +1350,7 @@ async function rechazarSolicitud(solicitudId) {
     try {
         const { error } = await supabaseClient
             .from('solicitudes_publicacion')
-            .update({ 
+            .update({
                 estatus_revision: 'Rechazada',
                 motivo_rechazo: reporteComentarios // Guardamos el reporte aquí
             })
@@ -1388,7 +1397,7 @@ async function cancelarCita(citaId) {
         alert("Error al cancelar la cita: " + error.message);
     } else {
         alert("Cita cancelada correctamente.");
-        loadClienteDashboard(); 
+        loadClienteDashboard();
     }
 }
 
@@ -1415,9 +1424,9 @@ window.confirmarCitaPropietario = confirmarCitaPropietario;
 let citaIdPendienteRechazar = null;
 
 // --- 1. FUNCIÓN QUE ABRE EL MENÚ PARA ESCRIBIR EL MOTIVO (AHORA PARA EL PROPIETARIO) ---
-window.rechazarCitaPropietario = function(citaId) { 
+window.rechazarCitaPropietario = function (citaId) {
     citaIdPendienteRechazar = citaId;
-    
+
     // Si no existe el modal en el HTML, lo inyectamos al vuelo
     if (!document.getElementById('modalRechazarCitaPropietario')) {
         const modalHTML = `
@@ -1450,16 +1459,16 @@ window.rechazarCitaPropietario = function(citaId) {
 
     // Limpiamos el cuadro de texto cada vez que se abre el modal
     document.getElementById('motivoRechazoInput').value = '';
-    
+
     // Abrimos el modal con Bootstrap
     const modalOpciones = new bootstrap.Modal(document.getElementById('modalRechazarCitaPropietario'));
     modalOpciones.show();
 };
 
 // --- 2. FUNCIÓN QUE GUARDA EL MOTIVO EN SUPABASE ---
-window.ejecutarRechazoCitaPropietario = async function() {
+window.ejecutarRechazoCitaPropietario = async function () {
     const motivo = document.getElementById('motivoRechazoInput').value.trim();
-    
+
     // Validamos que el dueño no lo deje en blanco
     if (!motivo) {
         alert("Por favor, escribe un motivo para el rechazo. Es importante para el interesado.");
@@ -1475,8 +1484,8 @@ window.ejecutarRechazoCitaPropietario = async function() {
         // Actualizamos el estatus de la cita y le inyectamos el mensaje
         const { error } = await supabaseClient
             .from('citas_cliente')
-            .update({ 
-                estatus_cita: 'Rechazada', 
+            .update({
+                estatus_cita: 'Rechazada',
                 respuesta_admin: motivo // Guardamos el texto para que el interesado lo lea
             })
             .eq('id', citaId);
@@ -1484,7 +1493,7 @@ window.ejecutarRechazoCitaPropietario = async function() {
         if (error) throw error;
 
         alert("La cita fue rechazada y el mensaje se envió al interesado.");
-        
+
         // Ocultamos el modal
         const modalEl = document.getElementById('modalRechazarCitaPropietario');
         const modalInstancia = bootstrap.Modal.getInstance(modalEl);
@@ -1506,7 +1515,7 @@ window.ejecutarRechazoCitaPropietario = async function() {
 // --- 2. FUNCIÓN QUE GUARDA EL MOTIVO EN SUPABASE ---
 async function ejecutarRechazoCita() {
     const motivo = document.getElementById('motivoRechazoInput').value.trim();
-    
+
     // Validamos que el admin no lo deje en blanco
     if (!motivo) {
         alert("Por favor, escribe un motivo para el rechazo. Es importante para el cliente.");
@@ -1522,7 +1531,7 @@ async function ejecutarRechazoCita() {
         // Actualizamos el estatus de la cita y le inyectamos el mensaje del admin
         const { error } = await supabaseClient
             .from('citas_cliente')
-            .update({ 
+            .update({
                 estatus_cita: 'Rechazada', // *Asegúrate de que este sea el nombre exacto de tu estatus
                 mensaje_admin: motivo      // Guardamos el texto en tu columna mensaje_admin
             })
@@ -1531,7 +1540,7 @@ async function ejecutarRechazoCita() {
         if (error) throw error;
 
         alert("La cita fue rechazada y el mensaje se envió al panel del cliente.");
-        
+
         // Ocultamos el modal
         const modalEl = document.getElementById('modalRechazarCita');
         const modalInstancia = bootstrap.Modal.getInstance(modalEl);
@@ -1586,12 +1595,12 @@ async function loadAdminUsuarios() {
         const numFavs = user.favoritos ? user.favoritos.length : 0;
         const numCitas = user.citas_cliente ? user.citas_cliente.length : 0;
         const avatarClass = user.rol === 'admin' ? 'bg-avatar-2' : 'bg-avatar-1';
-        
+
         // LÓGICA DE ESTADO (ACTIVO / BLOQUEADO)
         const estaBloqueado = user.estado === 'bloqueado';
         const estadoTexto = estaBloqueado ? 'Cuenta bloqueada' : 'Cuenta activa';
-        const badgeCls = estaBloqueado 
-            ? 'bg-danger bg-opacity-10 text-danger border border-danger' 
+        const badgeCls = estaBloqueado
+            ? 'bg-danger bg-opacity-10 text-danger border border-danger'
             : 'bg-success bg-opacity-10 text-success border border-success';
         const badgeTexto = estaBloqueado ? 'Bloqueado' : 'Verificado';
 
@@ -1608,7 +1617,7 @@ async function loadAdminUsuarios() {
         }
 
         // Botón dinámico de Bloqueo/Desbloqueo
-        const btnBloqueo = estaBloqueado 
+        const btnBloqueo = estaBloqueado
             ? `<button onclick="toggleBloqueoUsuario('${user.id}', 'activo', '${nombre}')" class="btn btn-sm btn-outline-success py-1 px-2" title="Desbloquear cuenta"><i class="bi bi-unlock"></i></button>`
             : `<button onclick="toggleBloqueoUsuario('${user.id}', 'bloqueado', '${nombre}')" class="btn btn-sm btn-outline-danger py-1 px-2" title="Bloquear cuenta"><i class="bi bi-slash-circle"></i></button>`;
 
@@ -1678,10 +1687,10 @@ async function loadAdminInventario() {
     tableBody.innerHTML = solicitudes.map(sol => {
         // B. Lógica de imagen de portada real
         const fotos = sol.imagenes || [];
-        const imgPortada = fotos.length > 0 
-            ? fotos[0] 
+        const imgPortada = fotos.length > 0
+            ? fotos[0]
             : "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=100&q=80";
-        
+
         let badgeCls = 'bg-warning text-dark';
         let statusText = 'EN REVISIÓN';
         let switchChecked = '';
@@ -1716,8 +1725,8 @@ async function loadAdminInventario() {
         }
 
         // --- DENTRO DE loadAdminInventario ---
-// --- REEMPLAZA EL RETURN DENTRO DEL .map() EN loadAdminInventario ---
-return `
+        // --- REEMPLAZA EL RETURN DENTRO DEL .map() EN loadAdminInventario ---
+        return `
 <tr>
     <td class="ps-4"><input class="form-check-input" type="checkbox"></td>
     <td class="text-muted fw-bold small">#SOL-${sol.id}</td>
@@ -1818,9 +1827,9 @@ async function eliminarPropiedadTotal(id) {
     } else {
         // 3. LIMPIAMOS EL STORAGE FÍSICO
         if (sol && sol.imagenes) await borrarFotosStorage(sol.imagenes);
-        
+
         alert("Propiedad eliminada del sistema y del servidor correctamente.");
-        loadAdminInventario(); 
+        loadAdminInventario();
     }
 }
 // --- 23. FUNCIÓN PARA CAMBIAR EL ROL DE UN USUARIO ---
@@ -1837,7 +1846,7 @@ async function cambiarRolUsuario(userId, nuevoRol, nombreUsuario) {
 
     if (error) {
         alert("Error al actualizar el rol: " + error.message);
-        loadAdminUsuarios(); 
+        loadAdminUsuarios();
     } else {
         // Mostramos un mensaje de éxito bonito
         alert(`¡Éxito! Ahora ${nombreUsuario} es un ${nuevoRol}.`);
@@ -1846,7 +1855,7 @@ async function cambiarRolUsuario(userId, nuevoRol, nombreUsuario) {
 }
 
 // --- EFECTO DE NAVEGACIÓN AL HACER SCROLL ---
-window.addEventListener('scroll', function() {
+window.addEventListener('scroll', function () {
     const nav = document.querySelector('.navbar');
     if (window.scrollY > 50) {
         // Cuando bajamos: fondo blanco y sombra para legibilidad
@@ -1887,7 +1896,7 @@ async function loadBorradorDetails(id) {
     document.getElementById('detalle-titulo').innerText = sol.titulo;
     document.getElementById('detalle-precio').innerText = `$${sol.precio} MXN`;
     document.getElementById('detalle-descripcion').innerText = sol.descripcion || 'Sin descripción aún.';
-    
+
     const ubicacionElem = document.getElementById('detalle-ubicacion');
     if (ubicacionElem) ubicacionElem.innerText = sol.ubicacion || 'Ubicación pendiente';
 
@@ -1930,10 +1939,10 @@ async function loadBorradorDetails(id) {
             <div class="p-3 border rounded-4 bg-white shadow-sm mt-4">
                 <p class="text-muted mb-2 small text-uppercase fw-bold" style="letter-spacing: 1px;">Publicado por:</p>
                 <a href="vendedor.html?id=${vendedor.id}" class="text-decoration-none d-flex align-items-center group">
-                    ${fotoUrl 
-                        ? `<img src="${fotoUrl}" class="rounded-circle me-3 shadow-sm object-fit-cover" style="width:45px; height:45px; border: 2px solid #eee;">`
-                        : `<div class="bg-dark text-white rounded-circle d-flex justify-content-center align-items-center me-3 shadow-sm" style="width:45px; height:45px; font-size:18px; font-weight: bold;">${inicial}</div>`
-                    }
+                    ${fotoUrl
+                ? `<img src="${fotoUrl}" class="rounded-circle me-3 shadow-sm object-fit-cover" style="width:45px; height:45px; border: 2px solid #eee;">`
+                : `<div class="bg-dark text-white rounded-circle d-flex justify-content-center align-items-center me-3 shadow-sm" style="width:45px; height:45px; font-size:18px; font-weight: bold;">${inicial}</div>`
+            }
                     <div>
                         <span class="fw-bold text-dark d-block mb-0" style="font-size: 1.1rem;">${vendedor.nombre_completo}</span>
                         <span class="text-primary-custom small">Ver perfil del agente <i class="bi bi-arrow-right-short"></i></span>
@@ -1987,9 +1996,9 @@ async function eliminarPropiedadCliente(id) {
     } else {
         // 3. SI LA DB SE BORRÓ BIEN, LIMPIAMOS EL STORAGE FÍSICO
         if (sol && sol.imagenes) await borrarFotosStorage(sol.imagenes);
-        
+
         alert("Propiedad y fotografías eliminadas correctamente.");
-        loadClienteDashboard(); 
+        loadClienteDashboard();
     }
 }
 
@@ -1997,7 +2006,7 @@ let editSolicitudId = null; // Variable para saber qué casa estamos editando
 
 async function abrirModalEdicion(id) {
     editSolicitudId = id;
-    fotosABorrarStorage = []; 
+    fotosABorrarStorage = [];
 
     // 1. Traer la información fresca de Supabase
     const { data: sol, error } = await supabaseClient
@@ -2098,9 +2107,9 @@ async function abrirModalEdicion(id) {
         </div>`;
 
     // 4. Renderizar las fotos y mostrar el modal
-    renderPreviaFotosEdicion(); 
+    renderPreviaFotosEdicion();
 
-    const bootstrapLib = window.bootstrap; 
+    const bootstrapLib = window.bootstrap;
     const editModal = new bootstrapLib.Modal(document.getElementById('editPropertyModal'));
     editModal.show();
 }
@@ -2108,11 +2117,11 @@ async function abrirModalEdicion(id) {
 // --- FUNCIÓN PARA BORRAR FOTOS FÍSICAS DEL STORAGE ---
 async function borrarFotosStorage(urls) {
     if (!urls || urls.length === 0) return;
-    
+
     // Las URL públicas son largas, necesitamos extraer solo la ruta interna.
     // Ejemplo: extrae "usuario_id/12345-abc.jpg" de la URL completa
     const rutasArchivos = urls.map(url => {
-        return url.split('propiedades-fotos/')[1]; 
+        return url.split('propiedades-fotos/')[1];
     }).filter(ruta => ruta); // Filtramos por si hay algún dato vacío
 
     if (rutasArchivos.length > 0) {
@@ -2120,7 +2129,7 @@ async function borrarFotosStorage(urls) {
         const { error } = await supabaseClient.storage
             .from('propiedades-fotos')
             .remove(rutasArchivos);
-            
+
         if (error) console.error("Error al limpiar el bucket:", error);
     }
 }
@@ -2128,7 +2137,7 @@ async function borrarFotosStorage(urls) {
 // --- 24. FUNCIÓN PARA BLOQUEAR / DESBLOQUEAR USUARIOS ---
 async function toggleBloqueoUsuario(userId, nuevoEstado, nombreUsuario) {
     const accion = nuevoEstado === 'bloqueado' ? 'BLOQUEAR' : 'DESBLOQUEAR';
-    
+
     if (!confirm(`¿Estás seguro de que quieres ${accion} a ${nombreUsuario}?`)) return;
 
     const { error } = await supabaseClient
@@ -2162,7 +2171,7 @@ async function descargarReporteGeneral() {
         doc.setFontSize(18);
         doc.setTextColor(26, 42, 58); // Azul marino (estilo Innova)
         doc.text("Reporte - Innova", 14, 20);
-        
+
         doc.setFontSize(10);
         doc.setTextColor(100, 100, 100); // Gris
         doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')} a las ${new Date().toLocaleTimeString('es-ES')}`, 14, 28);
@@ -2200,8 +2209,8 @@ async function descargarReporteGeneral() {
         // SECCIÓN 2: DATOS DE PROPIEDADES
         // ----------------------------------------------------
         // Calculamos dónde terminó la tabla anterior para empezar la nueva abajo
-        let finalY = doc.lastAutoTable.finalY + 15; 
-        
+        let finalY = doc.lastAutoTable.finalY + 15;
+
         // Si ya no hay espacio en la hoja, creamos una página nueva
         if (finalY > 250) {
             doc.addPage();
@@ -2271,7 +2280,7 @@ function renderPreviaFotosEdicion() {
     `).join('');
 }
 
-window.marcarParaBorrar = function(index) {
+window.marcarParaBorrar = function (index) {
     const urlBorrada = fotosActualesEdicion.splice(index, 1)[0];
     fotosABorrarStorage.push(urlBorrada); // La mandamos a la "lista negra"
     renderPreviaFotosEdicion(); // Refrescamos la vista
@@ -2280,7 +2289,7 @@ window.marcarParaBorrar = function(index) {
 // --- FUNCIÓN PARA GUARDAR (CORREGIDA) ---
 async function guardarEdicionPropiedad() {
     const btn = document.getElementById('btn-save-edit');
-    
+
     // Capturamos los elementos primero para verificar que existen
     const inputTitulo = document.getElementById('edit-titulo');
     const inputPrecio = document.getElementById('edit-precio');
@@ -2354,10 +2363,10 @@ async function subirMultiplesFotos(archivos) {
     if (!session) throw new Error("Debes estar conectado para subir imágenes.");
 
     // Convertimos la lista de archivos en promesas de subida
-    const promesasSubida = Array.from(archivos).map(archivo => 
+    const promesasSubida = Array.from(archivos).map(archivo =>
         subirFotoASupabase(archivo, session.user.id)
     );
-    
+
     // Ejecutamos todas las subidas y regresamos el arreglo de URLs
     return await Promise.all(promesasSubida);
 }
@@ -2367,9 +2376,9 @@ async function ejecutarBusqueda() {
     const ubicacion = document.getElementById('search-ubicacion').value;
     const tipoInmueble = document.getElementById('search-tipo').value; // El ID debe coincidir en tu HTML
     const operacion = document.getElementById('search-operacion').value; // El ID debe coincidir en tu HTML
-    
+
     const container = document.getElementById('properties-container');
-    
+
     // Feedback visual: Spinner de carga
     container.innerHTML = `
         <div class="text-center py-5 w-100">
@@ -2400,7 +2409,7 @@ async function ejecutarBusqueda() {
 
         // 3. APLICACIÓN DE FILTROS DINÁMICOS
         // Solo aplicamos el filtro si el usuario eligió algo distinto a "todos"
-        
+
         if (ubicacion && ubicacion !== 'todos') {
             query = query.eq('solicitudes_publicacion.ubicacion', ubicacion);
         }
@@ -2435,7 +2444,7 @@ async function ejecutarBusqueda() {
 // --- FUNCIÓN PARA MOSTRAR LOS RESULTADOS FILTRADOS (DISEÑO PREMIUM COMPLETO) ---
 function renderizarResultados(lista) {
     const container = document.getElementById('properties-container');
-    
+
     if (!lista || lista.length === 0) {
         container.innerHTML = `
             <div class="text-center py-5 w-100">
@@ -2449,14 +2458,14 @@ function renderizarResultados(lista) {
 
     container.innerHTML = lista.map(item => {
         const prop = item.solicitudes_publicacion;
-        
+
         // CORRECCIÓN 1: Usar 'imagenes' (nombre real en tu DB) en lugar de 'images'
         const fotos = prop.imagenes || [];
         const portada = fotos.length > 0 ? fotos[0] : "https://via.placeholder.com/800x600?text=Sin+Imagen";
 
         // CORRECCIÓN 2: Lógica del Badge Venta/Renta (Faltaba en el buscador)
-        const tipo = prop.tipo_operacion || 'Venta'; 
-        const badgeBg = tipo.toLowerCase() === 'renta' ? '#198754' : '#0d6efd'; 
+        const tipo = prop.tipo_operacion || 'Venta';
+        const badgeBg = tipo.toLowerCase() === 'renta' ? '#198754' : '#0d6efd';
         const badgeHTML = `<span class="badge rounded-pill px-3 py-1 shadow-sm" 
                                  style="background-color: ${badgeBg}; font-family: sans-serif; font-size: 0.75rem; letter-spacing: 0.5px;">
                                  ${tipo}
@@ -2592,7 +2601,7 @@ async function loadUserProfile() {
         const avatarImg = document.getElementById('profile-avatar');
         if (avatarImg) {
             const container = avatarImg.parentElement;
-            
+
             // Limpiamos cualquier placeholder previo para que no se dupliquen
             const oldPlaceholder = document.getElementById('initials-avatar');
             if (oldPlaceholder) oldPlaceholder.remove();
@@ -2604,20 +2613,20 @@ async function loadUserProfile() {
             } else {
                 // Si NO hay foto, ocultamos la imagen y creamos el círculo con iniciales
                 avatarImg.classList.add('d-none');
-                
+
                 const inicial = perfil.nombre_completo ? perfil.nombre_completo.charAt(0).toUpperCase() : '?';
-                
+
                 const placeholder = document.createElement('div');
                 placeholder.id = 'initials-avatar';
                 placeholder.className = 'avatar-placeholder'; // Asegúrate de tener este CSS
                 placeholder.innerText = inicial;
-                
+
                 // Insertamos el placeholder justo donde estaba la imagen
                 container.insertBefore(placeholder, avatarImg);
             }
         }
     }
-    
+
     // Cargamos las propiedades del usuario
     loadMyPublishedProperties(session.user.id);
 }
@@ -2627,9 +2636,9 @@ async function updateProfile(event) {
     event.preventDefault();
     const nuevoNombre = document.getElementById('perfil-nombre').value;
     const nuevoTel = document.getElementById('perfil-tel').value; // Capturamos el cambio
-    
+
     const { data: { session } } = await supabaseClient.auth.getSession();
-    
+
     const updates = {
         id: session.user.id, // <-- CRÍTICO: Esto asegura que solo te editas a ti mismo
         nombre_completo: nuevoNombre,
@@ -2657,7 +2666,7 @@ async function updateProfile(event) {
 async function subirAvatar() {
     const file = document.getElementById('upload-avatar').files[0];
     const { data: { session } } = await supabaseClient.auth.getSession();
-    
+
     const fileExt = file.name.split('.').pop();
     const fileName = `${session.user.id}-${Math.random()}.${fileExt}`;
     const filePath = `avatars/${fileName}`;
@@ -2669,15 +2678,15 @@ async function subirAvatar() {
     if (uploadError) return alert("Error al subir foto");
 
     const { data: { publicUrl } } = supabaseClient.storage.from('propiedades-fotos').getPublicUrl(filePath);
-    
+
     await supabaseClient.from('perfiles').update({ avatar_url: publicUrl }).eq('id', session.user.id);
     document.getElementById('profile-avatar').src = publicUrl;
 }
 
 async function loadMyPublishedProperties(userId) {
-    const container = document.getElementById('mis-propiedades-container') || 
-                      document.getElementById('vend-propiedades-container');
-    
+    const container = document.getElementById('mis-propiedades-container') ||
+        document.getElementById('vend-propiedades-container');
+
     if (!container) return;
 
     try {
@@ -2730,7 +2739,7 @@ async function loadMyPublishedProperties(userId) {
 
         container.innerHTML = propiedades.map(prop => {
             const portada = (prop.imagenes && prop.imagenes.length > 0) ? prop.imagenes[0] : 'https://via.placeholder.com/400x250';
-            
+
             // Badges solo visibles para el dueño/admin si no están aprobadas
             let statusBadge = '';
             if (isOwnerOrAdmin) {
@@ -2788,7 +2797,7 @@ async function loadPublicProfile(vendedorId) {
     const avatarImg = document.getElementById('vend-avatar');
     if (avatarImg) {
         const container = avatarImg.parentElement; // El .vend-avatar-container
-        
+
         // Limpiamos cualquier inicial previa por si acaso
         const oldPlaceholder = document.getElementById('vend-initials-avatar');
         if (oldPlaceholder) oldPlaceholder.remove();
@@ -2800,21 +2809,21 @@ async function loadPublicProfile(vendedorId) {
         } else {
             // Si NO tiene foto, ocultamos el img y creamos el círculo con iniciales
             avatarImg.classList.add('d-none');
-            
+
             const inicial = perfil.nombre_completo ? perfil.nombre_completo.charAt(0).toUpperCase() : '?';
-            
+
             const placeholder = document.createElement('div');
             placeholder.id = 'vend-initials-avatar';
             placeholder.className = 'avatar-placeholder'; // Usamos la clase CSS nueva
             placeholder.innerText = inicial;
-            
+
             // Insertamos el placeholder
             container.insertBefore(placeholder, avatarImg);
         }
     }
 
     // 4. Configurar botón de WhatsApp
-    if(perfil.telefono) {
+    if (perfil.telefono) {
         // Limpiamos el número de espacios o guiones antes de armar el link
         const numeroLimpio = perfil.telefono.replace(/\D/g, '');
         document.getElementById('btn-whatsapp').href = `https://wa.me/${numeroLimpio}`;
@@ -2835,7 +2844,7 @@ async function descargarRubricaInnova() {
     doc.setFontSize(22);
     doc.setTextColor(26, 42, 58); // Tu azul marino de Innova
     doc.text("INNOVA - Estándar de Calidad de Propiedades", 14, 20);
-    
+
     doc.setFontSize(10);
     doc.setTextColor(100, 100, 100);
     doc.text("Guía oficial para la aprobación de publicaciones en el catálogo público.", 14, 28);
@@ -2881,43 +2890,43 @@ let evaluacionActual = {
 };
 
 const criteriosRubrica = [
-    { 
-        key: 'imagen', 
+    {
+        key: 'imagen',
         label: 'Calidad de Imagen',
         desc0: 'Fotos de internet, memes, capturas de pantalla o marcas de agua ajenas.',
         desc1: 'Menos de 3 fotos o imágenes con baja resolución/oscuras.',
         desc3: 'Mínimo 5 fotos nítidas, con buena luz y que muestren fachada e interiores.'
     },
-    { 
-        key: 'precio', 
+    {
+        key: 'precio',
         label: 'Coherencia de Precio',
         desc0: "Precios de $0, $1, o textos como 'A tratar' en el campo numérico.",
         desc1: 'Precio sospechosamente bajo o alto sin justificación en descripción.',
         desc3: 'Precio acorde al mercado y zona. Cifras completas (ej: $2,500,000).'
     },
-    { 
-        key: 'tecnica', 
+    {
+        key: 'tecnica',
         label: 'Info. Técnica',
         desc0: 'Información claramente falsa o exagerada (ej: 20 habitaciones en un depa).',
         desc1: 'Datos incompletos (ej: falta el número de baños).',
         desc3: 'Habitaciones, baños y cochera coinciden con lo que se ve en las fotos.'
     },
-    { 
-        key: 'ubicacion', 
+    {
+        key: 'ubicacion',
         label: 'Ubicación',
         desc0: 'Dirección inexistente o fuera de la zona de cobertura de INNOVA.',
         desc1: "Ubicación muy general (ej: 'Puebla, Puebla').",
         desc3: 'Zona específica y real (ej: Angelópolis, Cholula).'
     },
-    { 
-        key: 'descripcion', 
+    {
+        key: 'descripcion',
         label: 'Descripción',
         desc0: 'Contiene groserías, spam, enlaces externos prohibidos o info. de contacto.',
         desc1: 'Texto muy corto (menos de 20 palabras) o con mayúsculas excesivas.',
         desc3: 'Texto profesional, sin faltas de ortografía, detallando beneficios.'
     },
-    { 
-        key: 'perfil', 
+    {
+        key: 'perfil',
         label: 'Perfil del Dueño',
         desc0: 'Perfil anónimo, datos de contacto falsos o cuenta bloqueada.',
         desc1: 'Perfil sin biografía o con nombre incompleto.',
@@ -2928,7 +2937,7 @@ const criteriosRubrica = [
 async function abrirEvaluadorInteractivo(id, titulo) {
     evaluacionActual.solicitudId = id;
     evaluacionActual.puntos = { imagen: 0, precio: 0, tecnica: 0, ubicacion: 0, descripcion: 0, perfil: 0 };
-    
+
     const infoCont = document.getElementById('info-propiedad-evaluar');
     const tablaCont = document.getElementById('tabla-puntos');
 
@@ -2938,7 +2947,7 @@ async function abrirEvaluadorInteractivo(id, titulo) {
         <span><strong>Evaluando:</strong> ${titulo}</span>
         <span class="badge bg-secondary">Mínimo para aprobar: 14 pts</span>
     </div>`;
-    
+
     // Generar filas con descripciones completas
     tablaCont.innerHTML = criteriosRubrica.map(c => `
         <tr class="border-bottom">
@@ -2975,11 +2984,11 @@ async function abrirEvaluadorInteractivo(id, titulo) {
 function sumarPunto(key, valor) {
     evaluacionActual.puntos[key] = valor;
     document.getElementById(`badge-${key}`).innerText = valor;
-    
+
     // Cambiar color del badge según el puntaje
     const badge = document.getElementById(`badge-${key}`);
     badge.className = `badge fs-6 ${valor === 3 ? 'bg-success' : valor === 1 ? 'bg-warning text-dark' : 'bg-danger'}`;
-    
+
     actualizarTotal();
 }
 
@@ -3015,7 +3024,7 @@ function actualizarTotal() {
 
     // 4. Configurar los botones de acción final con protección
     btnAprobar.onclick = () => aprobarSolicitud(evaluacionActual.solicitudId);
-    
+
     if (btnRechazar) {
         btnRechazar.onclick = () => rechazarSolicitud(evaluacionActual.solicitudId);
     }
@@ -3050,7 +3059,7 @@ function hacerOferta(citaId, nombreCasa) {
     document.getElementById('oferta-cita-id').value = citaId;
     document.getElementById('oferta-nombre-casa').innerText = nombreCasa;
     document.getElementById('oferta-mensaje').value = ''; // Limpiar el área de texto
-    
+
     // Mostramos el modal de Bootstrap
     const modal = new bootstrap.Modal(document.getElementById('modalOferta'));
     modal.show();
@@ -3069,9 +3078,9 @@ async function enviarOfertaBD() {
     // Actualizamos el estatus Y guardamos el texto en la nueva columna 'mensaje_oferta'
     const { error } = await supabaseClient
         .from('citas_cliente')
-        .update({ 
+        .update({
             estatus_cita: 'Oferta Recibida',
-            mensaje_oferta: mensaje 
+            mensaje_oferta: mensaje
         })
         .eq('id', citaId);
 
@@ -3080,12 +3089,12 @@ async function enviarOfertaBD() {
         console.error(error);
     } else {
         alert("¡Tu oferta ha sido enviada con éxito al asesor!");
-        
+
         // Esconder el modal correctamente
         const modalEl = document.getElementById('modalOferta');
         const modalInstance = bootstrap.Modal.getInstance(modalEl);
-        if(modalInstance) modalInstance.hide();
-        
+        if (modalInstance) modalInstance.hide();
+
         loadClienteDashboard(); // Recargar la vista
     }
 }
@@ -3122,7 +3131,7 @@ function abrirModalOfertaAdmin(citaId, cliente, casa, mensaje) {
 }
 
 // --- 18. FUNCIÓN PARA QUE EL PROPIETARIO PROCESE OFERTAS (P2P) ---
-window.procesarOferta = async function(accion) {
+window.procesarOferta = async function (accion) {
     // 1. Capturamos los datos del modal (usamos los IDs que ya tienes en el HTML)
     const citaActualId = document.getElementById('admin-oferta-cita-id').value;
     const mensajeInput = document.getElementById('admin-oferta-respuesta');
@@ -3134,7 +3143,7 @@ window.procesarOferta = async function(accion) {
     if (accion === 'contraoferta' && mensajePropietario === '') {
         alert("Escribe una contraoferta para el interesado (ej: Acepto $X cantidad).");
         mensajeInput.focus();
-        return; 
+        return;
     }
 
     // 2. Definimos el nuevo estado según la acción
@@ -3154,8 +3163,8 @@ window.procesarOferta = async function(accion) {
         // 3. Actualizamos la cita en Supabase
         const { error } = await supabaseClient
             .from('citas_cliente')
-            .update({ 
-                estatus_cita: nuevoEstado, 
+            .update({
+                estatus_cita: nuevoEstado,
                 respuesta_admin: mensajePropietario // Guardamos tu respuesta para el comprador
             })
             .eq('id', citaActualId);
@@ -3173,14 +3182,14 @@ window.procesarOferta = async function(accion) {
             if (citaData?.propiedad_id) {
                 await supabaseClient
                     .from('solicitudes_publicacion')
-                    .update({ estatus_revision: 'Vendida' }) 
+                    .update({ estatus_revision: 'Vendida' })
                     .eq('id', citaData.propiedad_id);
             }
         }
 
         // 5. Éxito y Limpieza
         alert(`Oferta procesada: ${nuevoEstado}`);
-        
+
         mensajeInput.value = '';
         const modalElement = document.getElementById('modalOfertaAdmin');
         const modalInstance = bootstrap.Modal.getInstance(modalElement);
@@ -3196,7 +3205,7 @@ window.procesarOferta = async function(accion) {
 
 function eliminarCitaAdmin(citaId) {
     citaIdPendienteEliminar = citaId;
-    
+
     if (!document.getElementById('modalMenuEliminar')) {
         const modalHTML = `
             <div class="modal fade" id="modalMenuEliminar" tabindex="-1" aria-hidden="true">
@@ -3270,7 +3279,7 @@ async function ejecutarEliminacion(opcion) {
         await supabaseClient.from('citas_cliente').delete().eq('id', citaId);
 
         // 3. Recargamos tu panel para que veas los cambios
-        loadClienteDashboard(); 
+        loadClienteDashboard();
 
     } catch (error) {
         console.error("Error en la eliminación:", error);
@@ -3294,7 +3303,7 @@ async function procesarOferta(accion) {
     if (accion === 'contraoferta' && mensajeAdmin === '') {
         alert("¡Ojo! Para enviar una contraoferta es obligatorio escribirle una respuesta al cliente.");
         mensajeInput.focus(); // Ponemos el cursor parpadeando en la caja de texto
-        return; 
+        return;
     }
 
     // 3. Definir qué estado se le va a guardar al cliente según el botón presionado
@@ -3310,12 +3319,12 @@ async function procesarOferta(accion) {
     // 4. Enviar la actualización a Supabase
     try {
         console.log(`Procesando acción: ${accion} para el ID: ${citaActualId}...`);
-        
+
         const { error } = await supabaseClient
             .from('citas_cliente')
-            .update({ 
-                estatus_cita: nuevoEstado, 
-                respuesta_admin: mensajeAdmin 
+            .update({
+                estatus_cita: nuevoEstado,
+                respuesta_admin: mensajeAdmin
             })
             .eq('id', citaActualId);
 
@@ -3346,10 +3355,10 @@ async function procesarOferta(accion) {
         // -------------------------------------------------------------------
 
         // 5. ÉXITO: Limpieza y recarga
-        
+
         // A) Limpiamos la caja de texto para la próxima vez
         mensajeInput.value = '';
-        
+
         // B) Cerramos el modal usando Bootstrap (usando el ID real de tu modal)
         const modalElement = document.getElementById('modalOfertaAdmin');
         const modalInstance = bootstrap.Modal.getInstance(modalElement);
@@ -3359,10 +3368,10 @@ async function procesarOferta(accion) {
 
         // C) Recargamos el panel para que la tarjeta cambie de color/estado inmediatamente
         if (typeof loadAdminDashboard === 'function') {
-            loadAdminDashboard(); 
+            loadAdminDashboard();
         } else {
             // Plan de respaldo por si loadAdminDashboard no está disponible
-            location.reload(); 
+            location.reload();
         }
 
     } catch (err) {
@@ -3376,10 +3385,10 @@ async function abrirModalNegociacion(id, casa, mensajeAdmin) {
     const idInput = document.getElementById('user-negoc-cita-id');
     const casaTxt = document.getElementById('user-negoc-casa-nombre');
     const mensajeTxt = document.getElementById('user-negoc-mensaje-admin');
-    
-    if(idInput) idInput.value = id;
-    if(casaTxt) casaTxt.innerText = casa;
-    if(mensajeTxt) mensajeTxt.innerText = mensajeAdmin;
+
+    if (idInput) idInput.value = id;
+    if (casaTxt) casaTxt.innerText = casa;
+    if (mensajeTxt) mensajeTxt.innerText = mensajeAdmin;
 
     const modalElem = document.getElementById('modalNegociacionUsuario');
     if (modalElem) {
@@ -3401,10 +3410,10 @@ async function procesarRespuestaUsuario(accion) {
     // --- EL CAMBIO CLAVE ---
     if (accion === 'aceptar') {
         // En lugar de cerrar el trato, se lo devolvemos al vendedor como una oferta final aceptada
-        nuevoEstatus = 'Oferta Recibida'; 
+        nuevoEstatus = 'Oferta Recibida';
         mensajeFinal = "¡He aceptado tu contraoferta! Quedo a la espera de que cierres el trato.";
     }
-    
+
     if (accion === 'rechazar') {
         nuevoEstatus = 'Oferta Rechazada';
         mensajeFinal = respuestaUsuario || "El interesado ha rechazado la propuesta.";
@@ -3419,14 +3428,14 @@ async function procesarRespuestaUsuario(accion) {
     try {
         const { error } = await supabaseClient
             .from('citas_cliente')
-            .update({ 
+            .update({
                 estatus_cita: nuevoEstatus,
                 mensaje_oferta: mensajeFinal // Se guarda en mensaje_oferta para que el dueño lo lea
             })
             .eq('id', citaId);
 
         if (error) throw error;
-        
+
         alert("¡Respuesta enviada! El propietario ha sido notificado para proceder.");
         location.reload();
     } catch (err) {
@@ -3449,12 +3458,12 @@ async function cerrarTrato(citaId) {
     if (error) {
         alert("Error al cerrar el trato.");
     } else {
-        
+
         // --- LA MAGIA: BUSCAMOS LA PROPIEDAD Y LA MARCAMOS COMO VENDIDA ---
         // Le pedimos a Supabase TODA la información de la cita para no fallar con el nombre de la columna
         const { data: citaData } = await supabaseClient
             .from('citas_cliente')
-            .select('*') 
+            .select('*')
             .eq('id', citaId)
             .single();
 
@@ -3464,9 +3473,9 @@ async function cerrarTrato(citaId) {
         if (idDeLaCasa) {
             const { error: errUpdate } = await supabaseClient
                 .from('solicitudes_publicacion')
-                .update({ estatus_revision: 'Vendida' }) 
+                .update({ estatus_revision: 'Vendida' })
                 .eq('id', idDeLaCasa);
-                
+
             if (errUpdate) {
                 console.error("Error al ponerle Vendida:", errUpdate);
             } else {
@@ -3556,18 +3565,18 @@ async function ejecutarReagendar() {
         // la nueva fecha/hora y borramos tu mensaje de rechazo anterior para limpiar el historial.
         const { error } = await supabaseClient
             .from('citas_cliente')
-            .update({ 
+            .update({
                 estatus_cita: 'Pendiente',
                 fecha_cita: nuevaFecha,
                 hora_cita: nuevaHora,
-                mensaje_admin: null 
+                mensaje_admin: null
             })
             .eq('id', citaId);
 
         if (error) throw error;
 
         alert("¡Cita reagendada con éxito! El administrador revisará tu nueva propuesta.");
-        
+
         // Cerramos modal
         const modalEl = document.getElementById('modalReagendarCita');
         const modalInstancia = bootstrap.Modal.getInstance(modalEl);
@@ -3589,7 +3598,7 @@ async function ejecutarReagendar() {
 // ==========================================
 // --- 26. ELIMINACIÓN TOTAL DE USUARIO (NUKE BLINDADO) ---
 // ==========================================
-window.eliminarUsuarioTotal = async function(userId, nombreUsuario) {
+window.eliminarUsuarioTotal = async function (userId, nombreUsuario) {
     if (!confirm(`¿ESTÁS SEGURO? Se borrará el perfil de ${nombreUsuario}, todas sus casas, fotos, citas y favoritos. No hay marcha atrás.`)) return;
 
     try {
@@ -3603,7 +3612,7 @@ window.eliminarUsuarioTotal = async function(userId, nombreUsuario) {
 
         let todasLasFotos = [];
         let idsPropiedades = [];
-        
+
         if (solicitudes) {
             solicitudes.forEach(s => {
                 idsPropiedades.push(s.id);
@@ -3619,10 +3628,10 @@ window.eliminarUsuarioTotal = async function(userId, nombreUsuario) {
         // 2. Limpieza de relaciones cruzadas en la base de datos
         // Borrar citas donde el usuario es el COMPRADOR
         await supabaseClient.from('citas_cliente').delete().eq('cliente_id', userId);
-        
+
         // --- LO NUEVO P2P: Borrar citas donde el usuario es el DUEÑO (Vendedor) ---
         await supabaseClient.from('citas_cliente').delete().eq('vendedor_id', userId);
-        
+
         // Borrar sus favoritos
         await supabaseClient.from('favoritos').delete().eq('usuario_id', userId);
 
@@ -3638,7 +3647,7 @@ window.eliminarUsuarioTotal = async function(userId, nombreUsuario) {
             .from('perfiles')
             .delete()
             .eq('id', userId)
-            .select(); 
+            .select();
 
         if (errFinal) throw errFinal;
 
@@ -3648,7 +3657,7 @@ window.eliminarUsuarioTotal = async function(userId, nombreUsuario) {
         }
 
         alert(`Usuario ${nombreUsuario} eliminado por completo del sistema.`);
-        
+
         // Recargar la tabla para que ya no aparezca
         if (typeof loadAdminUsuarios === 'function') {
             loadAdminUsuarios();
@@ -3663,7 +3672,7 @@ window.eliminarUsuarioTotal = async function(userId, nombreUsuario) {
 };
 
 // --- FUNCIONALIDADES DE UI ---
-window.abrirModalOfertaPropietario = function(citaId, cliente, casa, mensaje) {
+window.abrirModalOfertaPropietario = function (citaId, cliente, casa, mensaje) {
     // Si el modal no existe en el HTML del cliente, lo inyectamos al vuelo
     if (!document.getElementById('modalOfertaAdmin')) {
         const modalHTML = `
@@ -3725,10 +3734,10 @@ window.abrirModalOfertaPropietario = function(citaId, cliente, casa, mensaje) {
 };
 
 // --- FUNCIÓN DE LIMPIEZA EXCLUSIVA PARA EL COMPRADOR (SIN MENÚ DE VENTA) ---
-window.eliminarCitaComprador = async function(citaId) {
+window.eliminarCitaComprador = async function (citaId) {
     // Confirmación simple para evitar borrados accidentales
     const confirmar = confirm("¿Quieres quitar este registro de tu lista? (Esto no afecta el estatus de la casa en el catálogo)");
-    
+
     if (!confirmar) return;
 
     try {
@@ -3741,10 +3750,134 @@ window.eliminarCitaComprador = async function(citaId) {
         if (error) throw error;
 
         // Recargamos el panel para que desaparezca la tarjeta
-        loadClienteDashboard(); 
+        loadClienteDashboard();
 
     } catch (error) {
         console.error("Error al quitar el registro:", error);
         alert("Hubo un error al intentar borrar la cita.");
+    }
+};
+
+// ==========================================
+// --- GENERADOR DE CONTRATO DE COMPRAVENTA PDF ---
+// ==========================================
+// ==========================================
+// --- GENERADOR DE CONTRATO DE COMPRAVENTA PDF ---
+// ==========================================
+window.generarContratoPDF = async function (citaId) {
+    try {
+        // 1. Traer todos los datos cruzados de la cita
+        const { data: cita, error } = await supabaseClient
+            .from('citas_cliente')
+            .select(`
+                    id, 
+                    fecha_cita,
+                    mensaje_oferta,
+                    respuesta_admin,
+                    perfiles!citas_cliente_cliente_id_fkey(nombre_completo), 
+                    solicitudes_publicacion(titulo, precio, ubicacion, perfiles(nombre_completo))
+                `)
+            .eq('id', citaId)
+            .single();
+
+        if (error || !cita) throw new Error("No se pudieron cargar los datos para el contrato.");
+
+        // 2. Extraer variables limpias de nombres y propiedad
+        const nombreComprador = cita.perfiles?.nombre_completo || 'El Comprador';
+        const nombreVendedor = cita.solicitudes_publicacion?.perfiles?.nombre_completo || 'El Vendedor';
+        const propiedadTitulo = cita.solicitudes_publicacion?.titulo || 'Inmueble Especificado';
+        const propiedadUbicacion = cita.solicitudes_publicacion?.ubicacion || 'Ubicación acordada';
+
+        // --- LÓGICA DE PRECIO DINÁMICO ---
+        const mensajeOferta = cita.mensaje_oferta || "";
+        const respuestaVendedor = cita.respuesta_admin || "";
+
+        // Función rápida para extraer el primer número grande que parezca dinero (5 o más dígitos)
+        const extraerPrecio = (texto) => {
+            const coincidencia = texto.replace(/,/g, '').match(/\d{5,}/);
+            return coincidencia ? coincidencia[0] : null;
+        };
+
+        // Prioridad: 1. Lo que respondió el dueño -> 2. Lo que ofreció el cliente -> 3. Precio de catálogo
+        const precioNegociado = extraerPrecio(respuestaVendedor) || extraerPrecio(mensajeOferta);
+        const precioFinalCalculado = precioNegociado ? Number(precioNegociado) : Number(cita.solicitudes_publicacion?.precio);
+
+        const precioOficial = precioFinalCalculado.toLocaleString('es-MX');
+        // ---------------------------------
+
+        // 3. Iniciar jsPDF
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        const fechaActual = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        // --- DISEÑO DEL DOCUMENTO ---
+
+        // Encabezado
+        doc.setFontSize(22);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(26, 42, 58); // Color Navy de Innova
+        doc.text("INNOVA", 105, 20, null, null, "center");
+
+        doc.setFontSize(14);
+        doc.text("CONTRATO DE COMPRAVENTA DE INMUEBLE", 105, 30, null, null, "center");
+
+        // Cuerpo del contrato
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(0, 0, 0);
+
+        const parrafo1 = `Conste por el presente documento, el CONTRATO DE COMPRAVENTA que celebran por una parte ${nombreVendedor}, a quien en lo sucesivo se le denominará "EL VENDEDOR", y por la otra parte ${nombreComprador}, a quien en lo sucesivo se le denominará "EL COMPRADOR", el cual sujetan a las siguientes declaraciones y cláusulas:`;
+
+        const parrafo2 = `PRIMERA: "EL VENDEDOR" declara ser legítimo propietario del inmueble conocido en la plataforma INNOVA como "${propiedadTitulo}", ubicado en ${propiedadUbicacion}.`;
+
+        const parrafo3 = `SEGUNDA: "EL COMPRADOR" declara que es su intención adquirir el inmueble descrito en la cláusula anterior, aceptando las condiciones físicas y legales en las que se encuentra.`;
+
+        const parrafo4 = `TERCERA: El precio pactado y aceptado para el cierre de esta operación a través del sistema de ofertas de la plataforma es de $${precioOficial} MXN.`;
+
+        const parrafo5 = `CUARTA: Las partes acuerdan formalizar este compromiso de manera física y legal ante el notario público de su elección en un plazo no mayor a 30 días naturales a partir de la fecha de este documento.`;
+
+        // splitTextToSize ayuda a que el texto baje a la siguiente línea y no se salga de la hoja
+        const lines1 = doc.splitTextToSize(parrafo1, 170);
+        const lines2 = doc.splitTextToSize(parrafo2, 170);
+        const lines3 = doc.splitTextToSize(parrafo3, 170);
+        const lines4 = doc.splitTextToSize(parrafo4, 170);
+        const lines5 = doc.splitTextToSize(parrafo5, 170);
+
+        let y = 45;
+        doc.text(lines1, 20, y); y += (lines1.length * 6) + 5;
+        doc.text(lines2, 20, y); y += (lines2.length * 6) + 5;
+        doc.text(lines3, 20, y); y += (lines3.length * 6) + 5;
+        doc.text(lines4, 20, y); y += (lines4.length * 6) + 5;
+        doc.text(lines5, 20, y); y += (lines5.length * 6) + 15;
+
+        // Fecha y cierre
+        doc.text(`Firmado simbólicamente en la plataforma INNOVA el día: ${fechaActual}.`, 20, y);
+        y += 30;
+
+        // Firmas
+        doc.line(30, y, 90, y); // Línea Vendedor
+        doc.line(120, y, 180, y); // Línea Comprador
+
+        doc.setFontSize(10);
+        doc.text("Firma de EL VENDEDOR", 60, y + 5, null, null, "center");
+        doc.text("Firma de EL COMPRADOR", 150, y + 5, null, null, "center");
+
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "italic");
+        doc.text(nombreVendedor, 60, y + 10, null, null, "center");
+        doc.text(nombreComprador, 150, y + 10, null, null, "center");
+
+        // Footer Innova
+        doc.setFontSize(8);
+        doc.setTextColor(150, 150, 150);
+        doc.text("Este documento es un comprobante de acuerdo generado por INNOVA.", 105, 280, null, null, "center");
+
+        // Descargar PDF
+        doc.save(`Contrato_Innova_${citaId.substring(0, 6)}.pdf`);
+
+    } catch (error) {
+        console.error("Error al generar contrato:", error);
+        alert("Hubo un problema al generar el contrato: " + error.message);
     }
 };
